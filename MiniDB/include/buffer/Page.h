@@ -1,22 +1,28 @@
-//
-//  Page.h
-//  MiniDB
-//
-//  Created by 张宗煜 on 2026/1/3.
-//
-#ifndef PAGE_H
-#define PAGE_H
+#ifndef PAGE_HPP
+#define PAGE_HPP
 
 #include <mutex>
+#include <string>
+#include <chrono>
+#include <cstring>
 #include "../common/config.h"
 
+enum class PageTemperature {
+    HOT,
+    COLD,
+    NORMAL
+};
+
 class Page {
-public:
-    char data[PAGE_SIZE];  // 页面数据，使用char数组以字节为单位存储
+private:
+    char data[PAGE_SIZE];
     int page_id;
     bool is_dirty;
     int pin_count;
     std::mutex latch;
+    PageTemperature temperature;
+    std::chrono::steady_clock::time_point last_access_ts;
+    int access_count;
 
 public:
     Page();
@@ -39,6 +45,14 @@ public:
 
     void Lock();
     void Unlock();
+
+    PageTemperature GetTemperature() const;
+    void SetTemperature(PageTemperature temp);
+
+    void UpdateAccessStats();
+    void ResetAccessStats();
+    int GetAccessCount() const;
+    std::chrono::steady_clock::time_point GetLastAccessTime() const;
 };
 
 #endif

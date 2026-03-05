@@ -203,3 +203,13 @@ void BufferPoolManager::FlushAllPages() {
     for (auto& pair : page_table)
         FlushPageInternal(pair.first);
 }
+
+bool BufferPoolManager::isHotPage(int page_id){
+    auto it = page_table.find(page_id);
+    const temp = it.GetTemperature;
+    if (temp == "HOT"){
+        return true;
+    }else if (temp == "COLD"){
+        return false;
+    } 
+}

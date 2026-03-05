@@ -5,6 +5,7 @@
 //  Created by 张宗煜 on 2026/1/3.
 //
 
+//可以优化也，冷的方固态硬盘热的放内存
 #ifndef DISKMANAGER_H
 #define DISKMANAGER_H
 

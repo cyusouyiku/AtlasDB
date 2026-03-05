@@ -14,10 +14,10 @@
 
 class Clock {
 private:
-    size_t frame;
-    std::vector<bool> use_bits;
-    std::vector<bool> in_replacer;
-    int clock_hand;
+    size_t frame;//物理帧总数，也就是内存中可以用的物理页数的上限。
+    std::vector<bool> use_bits;//使用位，就是最近有没有被使用过
+    std::vector<bool> in_replacer;//表示某个物理帧是否在Clock中
+    int clock_hand;//时钟指针，记录当前扫描的物理帧的位置
     std::mutex latch;
 
 public:

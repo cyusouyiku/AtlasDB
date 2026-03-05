@@ -1,63 +1,88 @@
-//
-//  Page.cpp
-//  MiniDB
-//
-//  Created by 张宗煜 on 2026/1/3.
-//
-
 #include "Page.h"
-#include <mutex>
-#include <cstring>
 
-Page::Page() : data{}, page_id(-1), is_dirty(false), pin_count(0) {
+Page::Page() : page_id(-1), is_dirty(false), pin_count(0), 
+               temperature(PageTemperature::NORMAL), access_count(0) {
+    Reset();
+    last_access_ts = std::chrono::steady_clock::now();
 }
 
-Page::~Page() {
-
-}
+Page::~Page() = default;
 
 void Page::Reset() {
-    this->page_id = -1;
-    this->is_dirty = false;
-    this->pin_count = 0;
+    memset(data, 0, PAGE_SIZE);
+    is_dirty = false;
+    pin_count = 0;
 }
 
-const char* Page::GetData() const {
-    return this->data;
+const char *Page::GetData() const {
+    return data;
 }
 
-char* Page::GetData() {
-    return this->data;
+char *Page::GetData() {
+    return data;
 }
 
 int Page::GetPageId() const {
-    return this->page_id;
+    return page_id;
 }
 
-void Page::SetPageId(int page_id){
+void Page::SetPageId(int page_id) {
     this->page_id = page_id;
 }
 
-int Page::GetPinCount() const{
-    return this->pin_count;
+int Page::GetPinCount() const {
+    return pin_count;
 }
-void Page::Pin(){
-    this->pin_count++;
+
+void Page::Pin() {
+    pin_count++;
 }
-void Page::Unpin(){
-    if (this->pin_count > 0) {
-        this->pin_count--;
+
+void Page::Unpin() {
+    if (pin_count > 0) {
+        pin_count--;
     }
 }
-bool Page::IsDirty() const{
-    return this->is_dirty;
+
+bool Page::IsDirty() const {
+    return is_dirty;
 }
-void Page::SetDirty(bool is_dirty){
+
+void Page::SetDirty(bool is_dirty) {
     this->is_dirty = is_dirty;
 }
+
 void Page::Lock() {
-    this->latch.lock();
+    latch.lock();
 }
+
 void Page::Unlock() {
-    this->latch.unlock();
+    latch.unlock();
+}
+
+PageTemperature Page::GetTemperature() const {
+    return temperature;
+}
+
+void Page::SetTemperature(PageTemperature temp) {
+    temperature = temp;
+}
+
+void Page::UpdateAccessStats() {
+    std::lock_guard<std::mutex> guard(latch);
+    access_count++;
+    last_access_ts = std::chrono::steady_clock::now();
+}
+
+void Page::ResetAccessStats() {
+    std::lock_guard<std::mutex> guard(latch);
+    access_count = 0;
+}
+
+int Page::GetAccessCount() const {
+    return access_count;
+}
+
+std::chrono::steady_clock::time_point Page::GetLastAccessTime() const {
+    return last_access_ts;
 }

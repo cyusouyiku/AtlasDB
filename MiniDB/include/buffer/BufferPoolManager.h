@@ -25,7 +25,7 @@ private:
     DiskManager* disk_manager;
     size_t pool_size;
     std::mutex latch;
-
+ 
 public:
     BufferPoolManager(size_t pool_size, DiskManager* disk_manager);
     ~BufferPoolManager();
@@ -34,7 +34,8 @@ public:
     bool FlushPage(int page_id);
     Page* NewPage(int* page_id);
     bool DeletePage(int page_id);
-    void FlushAllPages();
+    void FlushAllPages(int page_id);
+    bool isHotPage(int page_id);
 
 private:
     bool FlushPageInternal(int page_id);
